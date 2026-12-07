@@ -1,0 +1,17 @@
+{
+  "name": "gen-ai-assignment-01",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI customer support assistant backed by Gemini",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}
