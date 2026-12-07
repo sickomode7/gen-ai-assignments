@@ -17,7 +17,7 @@ npm test               # validation + route tests, no paid calls
 | Variable | Purpose |
 | --- | --- |
 | `GEMINI_API_KEY` | required |
-| `GEMINI_MODEL` | model id, default `gemini-2.5-flash` (any free-tier Gemini model works) |
+| `GEMINI_MODEL` | model id, default `gemini-2.5-flash`. `gemma-4-26b-a4b-it` is available on the same key but returned 503 (high demand) during testing |
 | `GEMINI_BASE_URL` | optional custom host |
 | `PORT` | default `3000` |
 | `TEMPERATURE` | default `0.4` |
