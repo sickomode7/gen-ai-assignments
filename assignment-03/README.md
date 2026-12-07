@@ -101,5 +101,18 @@ curl -s -X POST $URL -H 'Content-Type: application/json' -d '{
   "currentSkills":[],"experienceLevel":"Fresher","location":"India"}'
 ```
 
-Verified without credentials: 14/14 tests (validation, optional weeks, message
-extraction, 400/502 paths). Live search runs require `TAVILY_API_KEY`.
+Verified live with a Tavily key:
+
+| Profile | Result |
+| --- | --- |
+| Backend Developer / Node skills / India | 200, backend-specific roadmap, 5 real source URLs |
+| Frontend Developer / React / India | 200, frontend-specific roadmap, 5 sources |
+| AI Engineer / no skills / Germany | 200, beginner plan, 4 Germany-specific sources |
+| Backend / no skills / India / `weeksAvailable: 6` | 200, roadmap has Week 1–6 |
+| Missing `targetRole` | 400 |
+| Invalid Tavily key | 200, response opens with "search tool returned authorization errors… no results retrieved", cites no URLs and labels the rest as general expectations |
+
+Sample returned links resolve (checked two direct 200s; Indeed returns 403 to curl
+but is a real posting URL). Scores and plans are AI synthesis of retrieved
+postings, not a survey of the whole market.
+
