@@ -1,0 +1,19 @@
+{
+  "name": "gen-ai-assignment-02",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI interview feedback evaluator backed by LangChain and Gemini",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.2",
+    "@langchain/google": "^0.2.18",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "langchain": "^1.6.10"
+  }
+}
