@@ -1,0 +1,21 @@
+{
+  "name": "gen-ai-assignment-06",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shopping advisor combining an internal catalogue with Tavily market research",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.2",
+    "@langchain/google": "^0.2.18",
+    "@langchain/tavily": "^1.2.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "langchain": "^1.6.10",
+    "zod": "^4.6.7"
+  }
+}

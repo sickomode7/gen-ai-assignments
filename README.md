@@ -7,3 +7,4 @@
 | 03 | AI Career Research Assistant | [`assignment-03`](./assignment-03) |
 | 04 | AI University Helpdesk Agent | [`assignment-04`](./assignment-04) |
 | 05 | AI Smart Expense Assistant | [`assignment-05`](./assignment-05) |
+| 06 | AI Shopping Advisor | [`assignment-06`](./assignment-06) |
