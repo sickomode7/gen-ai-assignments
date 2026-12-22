@@ -1,0 +1,10 @@
+import "dotenv/config";
+import mongoose from "mongoose";
+import StudyGoal from "../models/StudyGoal.js";
+const uri=process.env.MONGO_URI;
+if(!uri)throw new Error("Set MONGO_URI in .env");
+await mongoose.connect(uri);
+const today=new Date();const deadline=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()+4,12));
+const goal=await StudyGoal.create({subject:"React",topics:["Hooks","Routing","Redux"],deadline,hoursPerDay:1.5,proficiency:"Beginner"});
+console.log(`Synthetic React goal created: ${goal._id}`);
+await mongoose.disconnect();

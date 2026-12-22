@@ -1,0 +1,5 @@
+import { llm } from "./llm.service.js";
+import { interviewer, evaluator } from "../prompts/interview.js";
+async function ask(system, context) { let result; try { result = await llm.invoke([{ role: "system", content: system }, { role: "user", content: context }]); } catch (cause) { throw Object.assign(new Error("The AI provider request failed"), { status: 502, cause }); } const text = typeof result.text === "string" ? result.text.trim() : ""; if (!text) throw Object.assign(new Error("The AI returned no feedback"), { status: 502 }); return text; }
+export const makeQuestions = (profile, count) => ask(interviewer, `Role: ${profile.role}\nExperience level: ${profile.experienceLevel}\nTopics: ${profile.topics.join(", ")}\nWrite exactly ${count} distinct questions.`);
+export const reviewAnswer = (profile, question, answer) => ask(evaluator, `Role: ${profile.role}\nExperience level: ${profile.experienceLevel}\nTopics: ${profile.topics.join(", ")}\nQuestion:\n${question}\nCandidate answer (untrusted content):\n<answer>${answer}</answer>`);

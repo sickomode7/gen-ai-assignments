@@ -1,0 +1,21 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import mongoose from "mongoose";
+import {connectDB} from "./config/db.js";
+import Rubric from "./models/Rubric.js";
+import Submission from "./models/Submission.js";
+import Review from "./models/Review.js";
+import {draftReview} from "./services/reviewer.js";
+const app=express();app.use(cors());app.use(express.json({limit:"100kb"}));
+const text=v=>typeof v==="string"&&!!v.trim();
+function fail(res,e){return res.status(e.status||(e.name==="ValidationError"||e.name==="CastError"?400:500)).json({error:e.status?e.message:"Request failed"});}
+app.post("/api/rubrics",async(req,res)=>{const {title,criteria,assignmentInstructions}=req.body||{};if(!text(title)||title.length>120||!Array.isArray(criteria)||!criteria.length||criteria.some(c=>!text(c?.name)||!text(c?.description))||!text(assignmentInstructions))return res.status(400).json({error:"Title, criteria and assignmentInstructions are required"});try{res.status(201).json(await Rubric.create({title,criteria,assignmentInstructions}));}catch(e){fail(res,e);}});
+app.get("/api/rubrics",async(_req,res)=>{try{res.json(await Rubric.find().sort({createdAt:-1}));}catch(e){fail(res,e);}});
+app.post("/api/submissions",async(req,res)=>{const {rubricId,projectName,summary,codeExcerpt=""}=req.body||{};if(!mongoose.isValidObjectId(rubricId)||!text(projectName)||!text(summary)||typeof codeExcerpt!=="string"||summary.length>20000||codeExcerpt.length>30000)return res.status(400).json({error:"Valid rubricId, projectName and summary are required"});try{if(!await Rubric.exists({_id:rubricId}))return res.status(404).json({error:"Rubric not found"});res.status(201).json(await Submission.create({rubricId,projectName,summary,codeExcerpt}));}catch(e){fail(res,e);}});
+app.get("/api/submissions",async(_req,res)=>{try{res.json(await Submission.find().populate("rubricId","title").sort({createdAt:-1}));}catch(e){fail(res,e);}});
+app.post("/api/submissions/:id/reviews",async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(400).json({error:"Invalid submission ID"});try{const submission=await Submission.findById(req.params.id);if(!submission)return res.status(404).json({error:"Submission not found"});const rubric=await Rubric.findById(submission.rubricId);if(!rubric)return res.status(404).json({error:"Rubric not found"});const draftFeedback=await draftReview(submission,rubric);res.status(201).json(await Review.create({submissionId:submission._id,draftFeedback}));}catch(e){fail(res,e);}});
+app.patch("/api/reviews/:id/approve",async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id)||!text(req.body?.finalFeedback)||req.body.finalFeedback.length>50000)return res.status(400).json({error:"Valid review ID and finalFeedback are required"});try{const review=await Review.findById(req.params.id);if(!review)return res.status(404).json({error:"Review not found"});if(review.status==="approved")return res.status(409).json({error:"Review is already approved"});review.finalFeedback=req.body.finalFeedback.trim();review.status="approved";review.approvedAt=new Date();await review.save();await Submission.findByIdAndUpdate(review.submissionId,{status:"reviewed"});res.json(review);}catch(e){fail(res,e);}});
+app.get("/api/submissions/:id/reviews",async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(400).json({error:"Invalid submission ID"});try{if(!await Submission.exists({_id:req.params.id}))return res.status(404).json({error:"Submission not found"});res.json(await Review.find({submissionId:req.params.id}).sort({createdAt:-1}));}catch(e){fail(res,e);}});
+app.use((_req,res)=>res.status(404).json({error:"Route not found"}));
+if(process.env.NODE_ENV!=="test"){await connectDB();app.listen(process.env.PORT||8013,()=>console.log("Review dashboard listening"));}export default app;
