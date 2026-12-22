@@ -14,3 +14,5 @@ Copy `server/.env.example` to `server/.env`, set `MONGO_URI` and `GEMINI_API_KEY
 - `GET /api/profiles/:id/reviews` returns saved feedback.
 
 Invalid fields return 400, missing profiles 404, model failures 502, and database errors 500. No practice or review record is saved until a nonempty model response is received.
+
+Run `npm test` from `server` for the profile, count-bound, missing-profile, saved-question, provider-failure, feedback and history scenarios. The tests stub persistence and model calls; use local MongoDB and a Gemini key for a live integration run.

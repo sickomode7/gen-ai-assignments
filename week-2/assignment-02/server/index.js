@@ -1,20 +1,25 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
-import Profile from "./models/InterviewProfile.js";
-import PracticeSet from "./models/PracticeSet.js";
-import AnswerReview from "./models/AnswerReview.js";
-import { makeQuestions, reviewAnswer } from "./services/interview.js";
-const app = express(); app.use(cors()); app.use(express.json({ limit: "100kb" }));
-const fail = (res, e) => res.status(e.status || (e.name === "ValidationError" || e.name === "CastError" ? 400 : 500)).json({ error: e.status ? e.message : "Request failed" });
-const text = v => typeof v === "string" && !!v.trim();
-app.post("/api/profiles", async (req,res) => { const { role, experienceLevel, topics } = req.body || {}; if (!text(role) || !["Beginner","Intermediate","Advanced"].includes(experienceLevel) || !Array.isArray(topics) || !topics.length || topics.some(t => !text(t))) return res.status(400).json({error:"Valid role, experienceLevel and topics are required"}); try { res.status(201).json(await Profile.create({role,experienceLevel,topics})); } catch(e){fail(res,e);} });
-app.get("/api/profiles", async (_req,res) => { try { res.json(await Profile.find().sort({createdAt:-1})); } catch(e){fail(res,e);} });
-app.post("/api/practice/generate", async (req,res) => { const {profileId,questionCount}=req.body||{}; if (!mongoose.isValidObjectId(profileId) || !Number.isInteger(questionCount) || questionCount<1 || questionCount>10) return res.status(400).json({error:"profileId and questionCount from 1 to 10 are required"}); try { const profile=await Profile.findById(profileId); if(!profile)return res.status(404).json({error:"Profile not found"}); const questionsText=await makeQuestions(profile,questionCount); res.status(201).json(await PracticeSet.create({profileId,questionsText})); } catch(e){fail(res,e);} });
-app.post("/api/practice/review", async(req,res)=>{const {profileId,question,answer}=req.body||{}; if(!mongoose.isValidObjectId(profileId)||!text(question)||!text(answer)||question.length>5000||answer.length>20000)return res.status(400).json({error:"Valid profileId, question and answer are required"}); try{const profile=await Profile.findById(profileId);if(!profile)return res.status(404).json({error:"Profile not found"});const feedback=await reviewAnswer(profile,question,answer);res.status(201).json(await AnswerReview.create({profileId,question,answer,feedback}));}catch(e){fail(res,e);}});
-app.get("/api/profiles/:id/reviews", async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(400).json({error:"Invalid profile ID"});try{if(!await Profile.exists({_id:req.params.id}))return res.status(404).json({error:"Profile not found"});res.json(await AnswerReview.find({profileId:req.params.id}).sort({createdAt:-1}));}catch(e){fail(res,e);}});
-app.use((_req,res)=>res.status(404).json({error:"Route not found"}));
-if (process.env.NODE_ENV !== "test") { await connectDB(); app.listen(process.env.PORT||8012,()=>console.log("Interview workspace listening")); }
-export default app;
+import { createProfile, listProfiles, generatePractice, createReview, listReviews } from "./controllers/interviews.js";
+
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json({ limit: "100kb" }));
+  app.post("/api/profiles", createProfile);
+  app.get("/api/profiles", listProfiles);
+  app.post("/api/practice/generate", generatePractice);
+  app.post("/api/practice/review", createReview);
+  app.get("/api/profiles/:id/reviews", listReviews);
+  app.use((_req, res) => res.status(404).json({ error: "Route not found" }));
+  return app;
+}
+
+if (process.env.NODE_ENV !== "test") {
+  await connectDB();
+  createApp().listen(process.env.PORT || 8012, () => console.log("Interview workspace listening"));
+}
+
+export default createApp();

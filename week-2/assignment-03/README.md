@@ -15,3 +15,5 @@ Copy `server/.env.example` to `server/.env`, set `MONGO_URI` and `GEMINI_API_KEY
 - `GET /api/submissions/:id/reviews` returns both drafts and approvals.
 
 Malformed input returns 400, missing references 404, repeat approval 409, model failures 502, and database errors 500. The reviewer can summarize only supplied evidence; rubric and state transitions are enforced in application code.
+
+Run `npm test` from `server` for rubric/submission validation, evidence-grounded draft generation, provider failure without a write, approval, duplicate approval and review history. The tests stub persistence and model calls; use local MongoDB and a Gemini key for a live integration run.
