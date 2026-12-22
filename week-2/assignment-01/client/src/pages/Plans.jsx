@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { api } from "../services/api.js";
 export default function Plans({ goals, plans, run }) {
   const [goalId, setGoal] = useState(""),
     [title, setTitle] = useState(""),
@@ -11,7 +12,7 @@ export default function Plans({ goals, plans, run }) {
   async function makePreview() {
     if (!goalId || previewBusy) return;
     setPreviewBusy(true); setMessage(""); setPreview(null);
-    try { setPreview(await (await import("../services/api.js")).api("/plans/preview", "POST", { goalId })); }
+    try { setPreview(await api("/plans/preview", "POST", { goalId })); }
     catch (error) { setMessage(error.message); }
     finally { setPreviewBusy(false); }
   }
@@ -19,7 +20,7 @@ export default function Plans({ goals, plans, run }) {
     if (!preview || preview.goalId !== goalId) return;
     setPreviewBusy(true); setMessage("");
     try {
-      await (await import("../services/api.js")).api("/plans/confirm", "POST", { goalId, goalVersion: preview.goalVersion, generatedPlan: preview.generatedPlan });
+      await api("/plans/confirm", "POST", { goalId, goalVersion: preview.goalVersion, generatedPlan: preview.generatedPlan });
       setPreview(null); setNotes(""); setMessage("Plan saved.");
       window.location.reload();
     } catch (error) { setMessage(error.message); }
